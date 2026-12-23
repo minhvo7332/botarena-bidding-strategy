@@ -62,10 +62,17 @@ function main(): void {
   const id = basename(inName, ".in");
   const text = readFileSync(join(inputDir, inName), "utf8");
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  // Drop trailing blank lines the format never carries mid-file, so a
+  // trailing newline (or two) can never shift a moment's answer.
+  while (lines.length > 1 && lines[lines.length - 1].trim() === "") lines.pop();
   const n = Number(lines[0]);
   const out: string[] = [];
   for (let i = 1; i <= n; i++) {
     const parts = lines[i].trim().split(/\s+/).map(Number);
+    if (parts.length !== 5 || parts.some((v) => !Number.isFinite(v))) {
+      out.push("pass"); // malformed moment: the only safe answer is pass
+      continue;
+    }
     const [order, size, ceiling, capacity, seat] = parts;
     out.push(decide(order, size, ceiling, capacity, seat));
   }
